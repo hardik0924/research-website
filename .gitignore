@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+pnpm-lock.yaml
+
+# Environment variables
+.env*.local
+!.env.example
+
+# Production
+/dist
+/.next/
+/out/
+
+# Database
+*.sqlite
+*.db
+
+# Uploads
+/uploads/
+
+# Editor backup files
+*.swp
+*.swo
+*~
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
