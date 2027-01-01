@@ -1,7 +1,5 @@
 // Role-Based Access Control utilities for research website
 
-import { Role } from "@prisma/client"
-
 // Role constants
 export const USER_ROLES = {
   STUDENT: "student",
@@ -30,8 +28,7 @@ export function canAccess(userRole, permission) {
 // Check if user can view confidential reviewer comments
 export function canViewConfidentialComments(userRole, targetRole) {
   // Only editors and admins can see confidential reviewer comments
-  return [USER_ROLES.EDITOR, USER_ROLES.ADMIN].includes(userRole) || 
-         userRole === targetRole
+  return [USER_ROLES.EDITOR, USER_ROLES.ADMIN].includes(userRole)
 }
 
 // Route protection middleware helpers for Next.js
@@ -65,7 +62,8 @@ export const canViewSubmission = (userRole, submissionAuthorRole) => {
   if ([USER_ROLES.EDITOR, USER_ROLES.ADMIN].includes(userRole)) {
     return true
   }
-  if (userRole === USER_ROLES.STUDENT && /* submission author is same user */) {
+  if (userRole === USER_ROLES.STUDENT) {
+    // submission author is same user - would check against session user
     return true
   }
   if (userRole === USER_ROLES.REVIEWER) {

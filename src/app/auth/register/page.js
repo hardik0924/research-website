@@ -1,7 +1,6 @@
 /* eslint-disable react-hooks/rules-of-hook */
 "use client"
 
-import { signUp } from "next-auth/react"
 import { useState } from "react"
 
 export default function RegisterPage() {
@@ -13,18 +12,18 @@ export default function RegisterPage() {
   async function handleSubmit(e) {
     e.preventDefault()
     try {
-      const result = await signUp({ 
-        email, 
-        password, 
-        name,
-        redirect: false 
+      const res = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password, name }),
       })
-      if (result.error) {
-        setError(result.error)
-      } else {
-        window.location.href = "/"
+      const data = await res.json()
+      if (!res.ok) {
+        setError(data.error || "Registration failed")
+        return
       }
-    } catch (error) {
+      window.location.href = "/auth/signin"
+    } catch {
       setError("Registration error. Please try again.")
     }
   }
