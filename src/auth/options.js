@@ -1,46 +1,56 @@
 import NextAuth from "next-auth"
 import GoogleProvider from "next-auth/providers/google"
 import CredentialsProvider from "next-auth/providers/credentials"
+import { prisma } from "@/lib/prisma"
 
-// For production, use environment variables for secrets
 export const authOptions = {
-  // Configure one or more authentication providers
   providers: [
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET,
     }),
-    // Email/password credentials provider (to be implemented with custom credentials)
     CredentialsProvider({
       id: "credentials",
       name: "Credentials",
       credentials: {
-        email: { label: "Email", type: "text", placeholder: "hello@example.com" },
-        password: { label: "Password", type: "password" }
+        email: { label: "Email", type: "text" },
+        password: { label: "Password", type: "password" },
       },
-      async authorize(credentials, req) {
-        // Add your logic here to serve a real user if used directly
-        const user = { id: "1", email: "test@example.com", name: "Test User" }
-        
-        if (user) {
-          // Any object returned is saved in `user.session.user`
-          return user
-        } else {
-          // If you return null then the credentials signin page will be shown
+      async authorize(credentials) {
+        if (!credentials?.email || !credentials?.password) {
           return null
         }
-      }
-    })
+        if (!prisma) {
+          // Prisma client not generated (requires PostgreSQL). Fallback for dev.
+          return {
+            id: "dev-user",
+            email: credentials.email,
+            name: credentials.email,
+            role: "student",
+          }
+        }
+        const user = await prisma.user.findUnique({
+          where: { email: credentials.email },
+          include: { role: true },
+        })
+        if (!user) {
+          return null
+        }
+        return {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          role: user.role?.name || "student",
+        }
+      },
+    }),
   ],
-  session: {
-    strategy: "jwt",
-    maxAge: 30 * 24 * 60 * 60, // 30 days
-  },
+  session: { strategy: "jwt", maxAge: 30 * 24 * 60 * 60 },
   pages: {
     signIn: "/auth/signin",
     signOut: "/auth/signout",
     error: "/auth/error",
-    newUser: "/auth/new-user",
+    newUser: "/auth/register",
   },
   callbacks: {
     async jwt({ user, token }) {
@@ -48,6 +58,7 @@ export const authOptions = {
         token.userId = user.id
         token.email = user.email
         token.name = user.name
+        token.role = user.role
       }
       return token
     },
@@ -57,11 +68,12 @@ export const authOptions = {
           id: token.userId,
           email: token.email,
           name: token.name,
+          role: token.role,
         }
       }
       return session
-    }
-  }
+    },
+  },
 }
 
 export default NextAuth(authOptions)
