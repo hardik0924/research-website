@@ -1,8 +1,13 @@
 import { NextResponse } from "next/server"
-import { prisma } from "@/lib/prisma"
+import { getPrisma } from "@/lib/prisma"
 
 export async function POST(req) {
   try {
+    const prisma = await getPrisma()
+    if (!prisma) {
+      return NextResponse.json({ error: "Database not available" }, { status: 503 })
+    }
+
     const { email, password, name } = await req.json()
 
     if (!email || !password || !name) {

@@ -1,6 +1,6 @@
-/* eslint-disable react-hooks/rules-of-hook */
 "use client"
 
+import Link from "next/link"
 import { useState } from "react"
 
 export default function RegisterPage() {
@@ -75,7 +75,7 @@ export default function RegisterPage() {
             Register
           </button>
           <p className="text-center text-sm mt-4">
-            Already have an account? <a href="/auth/signin" className="font underline">Sign in</a>
+            Already have an account? <Link href="/auth/signin" className="font underline">Sign in</Link>
           </p>
         </form>
       </div>

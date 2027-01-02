@@ -1,7 +1,7 @@
 import NextAuth from "next-auth"
 import GoogleProvider from "next-auth/providers/google"
 import CredentialsProvider from "next-auth/providers/credentials"
-import { prisma } from "@/lib/prisma"
+import { getPrisma } from "@/lib/prisma"
 
 export const authOptions = {
   providers: [
@@ -20,6 +20,7 @@ export const authOptions = {
         if (!credentials?.email || !credentials?.password) {
           return null
         }
+        const prisma = await getPrisma()
         if (!prisma) {
           // Prisma client not generated (requires PostgreSQL). Fallback for dev.
           return {

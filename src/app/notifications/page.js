@@ -1,9 +1,7 @@
-"use client"
-
-import { useState, useEffect } from "react"
 import Link from "next/link"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import { listNotifications, markNotificationRead } from "@/lib/notifications"
 
 export const metadata = {
   title: "Notifications | Research Journal",
@@ -13,64 +11,25 @@ export const metadata = {
   },
 }
 
-export default function NotificationsPage() {
-  const [notifications, setNotifications] = useState([])
-  const [unreadCount, setUnreadCount] = useState(0)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState("")
+const USER_ID = "dev-user"
 
-  // In a real app, userId comes from the session. For now, use a dev placeholder.
-  const USER_ID = "dev-user"
+const typeLabel = {
+  editorial_decision: "Editorial Decision",
+  review_assignment: "Review Assignment",
+  submission_status: "Submission Status",
+  payment: "Payment",
+  system: "System",
+}
 
-  async function loadNotifications() {
-    try {
-      setLoading(true)
-      setError("")
-      const res = await fetch(
-        `/api/notifications?userId=${USER_ID}&limit=50`
-      )
-      if (!res.ok) {
-        throw new Error("Failed to load notifications")
-      }
-      const data = await res.json()
-      setNotifications(data.notifications || [])
-      setUnreadCount(data.unreadCount || 0)
-    } catch {
-      setError("Unable to load notifications. Please try again later.")
-    } finally {
-      setLoading(false)
-    }
-  }
+async function markReadAction(formData) {
+  "use server"
+  const notificationId = formData.get("notificationId")
+  await markNotificationRead({ notificationId, userId: USER_ID })
+}
 
-  async function markRead(notificationId) {
-    try {
-      await fetch(
-        `/api/notifications/${notificationId}?userId=${USER_ID}`,
-        { method: "PATCH" }
-      )
-      setNotifications((prev) =>
-        prev.map((n) =>
-          n.id === notificationId ? { ...n, read: true, readAt: new Date() } : n
-        )
-      )
-      setUnreadCount((prev) => Math.max(0, prev - 1))
-    } catch {
-      // Ignore mark-read errors in dev
-    }
-  }
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    loadNotifications()
-  }, [])
-
-  const typeLabel = {
-    editorial_decision: "Editorial Decision",
-    review_assignment: "Review Assignment",
-    submission_status: "Submission Status",
-    payment: "Payment",
-    system: "System",
-  }
+export default async function NotificationsPage() {
+  const notifications = await listNotifications({ userId: USER_ID, limit: 50 })
+  const unreadCount = notifications.filter((n) => !n.read).length
 
   return (
     <div className="min-h-screen bg-background p-4">
@@ -92,19 +51,7 @@ export default function NotificationsPage() {
       </header>
 
       <main className="max-w-3xl mx-auto mt-8 p-4 space-y-6">
-        {error && (
-          <div className="rounded-md bg-red-50 border border-red-200 p-4 text-red-900 text-sm">
-            {error}
-          </div>
-        )}
-
-        {loading && (
-          <div className="flex justify-center py-12">
-            <p className="text-neutral-500">Loading notifications…</p>
-          </div>
-        )}
-
-        {!loading && notifications.length === 0 && !error && (
+        {notifications.length === 0 && (
           <div className="text-center py-16">
             <Card className="border-neutral-200 p-8 text-center">
               <p className="text-neutral-500 text-lg">
@@ -118,7 +65,7 @@ export default function NotificationsPage() {
           </div>
         )}
 
-        {!loading && notifications.length > 0 && (
+        {notifications.length > 0 && (
           <div className="space-y-3">
             {notifications.map((notification) => (
               <Card
@@ -126,13 +73,6 @@ export default function NotificationsPage() {
                 className={`border-neutral-200 ${
                   !notification.read ? "bg-primary-50 border-primary-100" : ""
                 }`}
-                onClick={() => {
-                  if (!notification.read) markRead(notification.id)
-                  if (notification.link) {
-                    window.location.href = notification.link
-                  }
-                }}
-                style={{ cursor: "pointer" }}
               >
                 <div className="flex flex-col md:flex-row md:items-start justify-between gap-3 mb-3">
                   <div className="flex items-start gap-2">
@@ -165,6 +105,17 @@ export default function NotificationsPage() {
                     <span className="font-medium">Link:</span>{" "}
                     {notification.link}
                   </p>
+                )}
+                {!notification.read && (
+                  <form action={markReadAction} className="mt-3" style={{ display: "inline" }}>
+                    <input type="hidden" name="notificationId" value={notification.id} />
+                    <button
+                      type="submit"
+                      className="text-xs text-primary-600 hover:underline font-medium"
+                    >
+                      Mark as read
+                    </button>
+                  </form>
                 )}
               </Card>
             ))}
