@@ -30,13 +30,17 @@ export async function getPrisma() {
     return globalForPrisma.prisma
   }
 
-  const instance = new PC({
-    log: process.env.NODE_ENV === "development" ? ["query", "error"] : ["error"],
-  })
+  try {
+    const instance = new PC({
+      log: process.env.NODE_ENV === "development" ? ["query", "error"] : ["error"],
+    })
 
-  if (process.env.NODE_ENV !== "production") {
-    globalForPrisma.prisma = instance
+    if (process.env.NODE_ENV !== "production") {
+      globalForPrisma.prisma = instance
+    }
+
+    return instance
+  } catch {
+    return null
   }
-
-  return instance
 }
