@@ -1,6 +1,6 @@
-import Link from "next/link"
-import { Card } from "@/components/ui/card"
+import { Suspense } from "react"
 import { Badge } from "@/components/ui/badge"
+import { PageHeader } from "@/components/page-header"
 
 export const metadata = {
   title: "Search | Research Journal",
@@ -49,106 +49,113 @@ const publishedArticles = [
   },
 ]
 
-export default function SearchPage({ searchParams }) {
-  const query = searchParams.q || ""
+async function SearchContent({ searchParams }) {
+  const params = await searchParams
+  const query = typeof params?.q === "string" ? params.q : ""
+  const needle = query.toLowerCase().trim()
 
-  const results = query.trim()
+  const results = needle
     ? publishedArticles.filter(
         (article) =>
-          article.title.toLowerCase().includes(query.toLowerCase().trim()) ||
-          article.authors.some((a) =>
-            a.toLowerCase().includes(query.toLowerCase().trim())
-          ) ||
-          article.abstract.toLowerCase().includes(query.toLowerCase().trim()) ||
-          article.keywords.some((k) =>
-            k.toLowerCase().includes(query.toLowerCase().trim())
-          )
+          article.title.toLowerCase().includes(needle) ||
+          article.authors.some((a) => a.toLowerCase().includes(needle)) ||
+          article.abstract.toLowerCase().includes(needle) ||
+          article.keywords.some((k) => k.toLowerCase().includes(needle))
       )
     : []
 
   return (
-    <div className="min-h-screen bg-background p-4">
-      <header className="border-b bg-card px-4 py-6">
-        <div className="max-w-4xl mx-auto">
-          <h1 className="text-3xl font-bold">Search</h1>
-          <p className="text-neutral-600 text-lg mt-2">
-            Find published articles by title, author, keyword, or abstract
-          </p>
-        </div>
-      </header>
+    <>
+      <form action="/search" method="GET" className="flex flex-col gap-3 sm:flex-row">
+        <label htmlFor="article-search" className="sr-only">
+          Search published articles
+        </label>
+        <input
+          id="article-search"
+          type="text"
+          name="q"
+          placeholder="Search articles"
+          defaultValue={query}
+          className="flex-1 rounded-sm border border-border bg-background px-3 py-2.5 text-base text-foreground placeholder:text-muted-foreground focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25"
+        />
+        <button
+          type="submit"
+          className="rounded-sm bg-accent px-5 py-2.5 text-base font-medium text-accent-foreground hover:bg-accent-hover"
+        >
+          Search
+        </button>
+      </form>
 
-      <main className="max-w-3xl mx-auto mt-8 p-4 space-y-8">
-        <Card className="border-neutral-200">
-          <form action="/search" method="GET" className="flex gap-2">
-            <input
-              type="text"
-              name="q"
-              placeholder="Search articles..."
-              defaultValue={query}
-              className="flex-1 border rounded-lg p-3 text-neutral-900 focus:ring-2 focus:ring-primary-500"
-              aria-label="Search articles"
-            />
-            <button
-              type="submit"
-              className="px-4 py-3 rounded-lg bg-primary-600 text-white font-medium hover:bg-primary-700 transition-colors"
-            >
-              Search
-            </button>
-          </form>
-        </Card>
+      {!needle && (
+        <p className="mt-10 border-t border-border pt-6 text-muted-foreground">
+          Enter a search term to find articles.
+        </p>
+      )}
 
-        {!query.trim() && (
-          <div className="text-center py-12">
-            <p className="text-neutral-500">Enter a search term to find articles.</p>
-          </div>
-        )}
+      {needle && results.length === 0 && (
+        <p className="mt-10 border-t border-border pt-6 text-muted-foreground">
+          No articles found matching &ldquo;{query}&rdquo;.
+        </p>
+      )}
 
-        {query.trim() && results.length === 0 && (
-          <div className="text-center py-12">
-            <p className="text-neutral-500">No articles found matching &quot;{query}&quot;.</p>
-          </div>
-        )}
+      {needle && results.length > 0 && (
+        <section className="mt-10">
+          <h2 className="font-serif text-2xl font-bold text-foreground">
+            {results.length} result{results.length !== 1 ? "s" : ""} for{" "}
+            &ldquo;{query}&rdquo;
+          </h2>
+          <ol className="mt-6 border-t border-border">
+            {results.map((article) => (
+              <li key={article.id} className="border-b border-border py-6">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <h3 className="font-serif text-xl font-bold leading-snug text-foreground">
+                    {article.title}
+                  </h3>
+                  <Badge variant="secondary">Published</Badge>
+                </div>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {article.authors.join(", ")} ·{" "}
+                  <time dateTime={article.publishedAt}>
+                    {article.publishedAt}
+                  </time>
+                </p>
+                <p className="mt-3 max-w-[65ch] leading-relaxed text-muted-foreground">
+                  {article.abstract}
+                </p>
+                <p className="mt-3 text-sm text-muted-foreground">
+                  Keywords: {article.keywords.join(", ")}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+    </>
+  )
+}
 
-        {query.trim() && results.length > 0 && (
-          <>
-            <h2 className="text-xl font-semibold text-neutral-900 mb-4">
-              {results.length} result{results.length !== 1 ? "s" : ""} for{" "}
-              &quot;{query}&quot;
-            </h2>
-            <div className="space-y-4">
-              {results.map((article) => (
-                <Card key={article.id} className="border-neutral-200">
-                  <div className="flex justify-between items-start mb-2">
-                    <h3 className="text-lg font-bold text-neutral-900">
-                      {article.title}
-                    </h3>
-                    <Badge variant="success">Published</Badge>
-                  </div>
-                  <p className="text-neutral-600 text-sm mb-3">
-                    {article.authors.join(", ")}
-                  </p>
-                  <p className="text-neutral-600 text-sm mb-3">
-                    {article.abstract}
-                  </p>
-                  <div className="flex flex-wrap gap-2 mb-3">
-                    {article.keywords.map((k) => (
-                      <Badge key={k} variant="secondary" className="text-xs">
-                        {k}
-                      </Badge>
-                    ))}
-                  </div>
-                  <Link
-                    href={`/article/${article.id}`}
-                    className="inline-flex items-center gap-2 text-primary-600 hover:underline text-sm font-medium"
-                  >
-                    Read article <span aria-hidden="true">→</span>
-                  </Link>
-                </Card>
-              ))}
-            </div>
-          </>
-        )}
-      </main>
+function SearchSkeleton() {
+  return (
+    <div aria-hidden="true" className="space-y-4">
+      <div className="h-12 border border-border" />
+      <div className="h-24 border border-border" />
     </div>
+  )
+}
+
+export default function SearchPage({ searchParams }) {
+  return (
+    <>
+      <PageHeader
+        title="Search"
+        description="Find published articles by title, author, keyword, or abstract."
+      />
+
+      <main className="mx-auto max-w-3xl px-5 py-12 sm:px-8 sm:py-16">
+        <Suspense fallback={<SearchSkeleton />}>
+          <SearchContent searchParams={searchParams} />
+        </Suspense>
+      </main>
+    </>
   )
 }

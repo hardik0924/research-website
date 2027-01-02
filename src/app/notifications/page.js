@@ -1,6 +1,6 @@
 import Link from "next/link"
-import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import { PageHeader } from "@/components/page-header"
 import { listNotifications, markNotificationRead } from "@/lib/notifications"
 
 export const metadata = {
@@ -32,102 +32,95 @@ export default async function NotificationsPage() {
   const unreadCount = notifications.filter((n) => !n.read).length
 
   return (
-    <div className="min-h-screen bg-background p-4">
-      <header className="border-b bg-card px-4 py-6">
-        <div className="max-w-4xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-bold">Notifications</h1>
-            <p className="text-neutral-600 text-lg mt-2">
-              Stay updated on editorial decisions, review assignments, and
-              submission status changes.
-            </p>
-          </div>
-          {unreadCount > 0 && (
-            <Badge variant="error" className="text-sm">
-              {unreadCount} unread
-            </Badge>
-          )}
-        </div>
-      </header>
+    <>
+      <PageHeader
+        title="Notifications"
+        description="Updates on editorial decisions, review assignments, and submission status changes."
+      />
 
-      <main className="max-w-3xl mx-auto mt-8 p-4 space-y-6">
+      <main className="mx-auto max-w-3xl px-5 py-12 sm:px-8 sm:py-16">
+        {unreadCount > 0 && (
+          <p className="mb-6 flex items-center gap-3 text-sm text-muted-foreground">
+            <Badge variant="error">{unreadCount} unread</Badge>
+          </p>
+        )}
+
         {notifications.length === 0 && (
-          <div className="text-center py-16">
-            <Card className="border-neutral-200 p-8 text-center">
-              <p className="text-neutral-500 text-lg">
-                No notifications yet.
-              </p>
-              <p className="text-neutral-400 text-sm mt-2">
-                Notifications for editorial decisions, review assignments, and
-                submission status updates will appear here.
-              </p>
-            </Card>
+          <div className="border-y border-border py-12">
+            <p className="font-serif text-xl font-bold text-foreground">
+              No notifications yet
+            </p>
+            <p className="mt-2 max-w-md leading-relaxed text-muted-foreground">
+              Notifications for editorial decisions, review assignments, and
+              submission status updates will appear here.
+            </p>
           </div>
         )}
 
         {notifications.length > 0 && (
-          <div className="space-y-3">
+          <ul className="divide-y divide-border border-y border-border">
             {notifications.map((notification) => (
-              <Card
+              <li
                 key={notification.id}
-                className={`border-neutral-200 ${
-                  !notification.read ? "bg-primary-50 border-primary-100" : ""
-                }`}
+                className={
+                  notification.read ? "py-6" : "-mx-4 bg-accent-soft px-4 py-6"
+                }
               >
-                <div className="flex flex-col md:flex-row md:items-start justify-between gap-3 mb-3">
-                  <div className="flex items-start gap-2">
-                    <Badge
-                      variant={notification.read ? "secondary" : "default"}
-                      className={`text-xs ${
-                        !notification.read ? "bg-primary-100 text-primary-900" : ""
-                      }`}
-                    >
+                <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant={notification.read ? "secondary" : "default"}>
                       {typeLabel[notification.type] || notification.type}
                     </Badge>
-                    {!notification.read && (
-                      <Badge variant="error" className="text-xs">
-                        New
-                      </Badge>
-                    )}
+                    {!notification.read && <Badge variant="error">New</Badge>}
                   </div>
-                  <span className="text-xs text-neutral-400">
+                  <time
+                    dateTime={new Date(notification.createdAt).toISOString()}
+                    className="text-sm text-muted-foreground"
+                  >
                     {new Date(notification.createdAt).toLocaleString()}
-                  </span>
+                  </time>
                 </div>
-                <h3 className="text-lg font-bold text-neutral-900 mb-1">
+                <h2 className="mt-3 font-serif text-xl font-bold text-foreground">
                   {notification.title}
-                </h3>
-                <p className="text-neutral-600 text-sm mb-3">
+                </h2>
+                <p className="mt-1 leading-relaxed text-muted-foreground">
                   {notification.message}
                 </p>
                 {notification.link && (
-                  <p className="text-sm text-neutral-500 truncate max-w-full">
-                    <span className="font-medium">Link:</span>{" "}
+                  <p className="mt-3 max-w-full truncate text-sm text-muted-foreground">
+                    <span className="font-medium text-foreground">Link:</span>{" "}
                     {notification.link}
                   </p>
                 )}
                 {!notification.read && (
-                  <form action={markReadAction} className="mt-3" style={{ display: "inline" }}>
-                    <input type="hidden" name="notificationId" value={notification.id} />
+                  <form action={markReadAction} className="mt-4">
+                    <input
+                      type="hidden"
+                      name="notificationId"
+                      value={notification.id}
+                    />
                     <button
                       type="submit"
-                      className="text-xs text-primary-600 hover:underline font-medium"
+                      className="text-sm font-medium text-accent underline underline-offset-4 hover:text-accent-hover"
                     >
                       Mark as read
                     </button>
                   </form>
                 )}
-              </Card>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
-      </main>
 
-      <div className="mt-8 flex justify-end">
-        <Link href="/" className="inline-flex items-center gap-2 text-primary-600 hover:underline text-sm font-medium">
-          Return to Home
-        </Link>
-      </div>
-    </div>
+        <p className="mt-10 border-t border-border pt-6">
+          <Link
+            href="/"
+            className="text-base font-medium text-accent underline underline-offset-4 hover:text-accent-hover"
+          >
+            Return to home
+          </Link>
+        </p>
+      </main>
+    </>
   )
 }

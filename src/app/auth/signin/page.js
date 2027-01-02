@@ -4,6 +4,10 @@ import Link from "next/link"
 import { signIn } from "next-auth/react"
 import { useState } from "react"
 
+const fieldClass =
+  "block w-full rounded-sm border border-border bg-background px-3 py-2.5 text-base text-foreground placeholder:text-muted-foreground focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25"
+const labelClass = "mb-1.5 block text-sm font-medium text-foreground"
+
 export default function SignInPage() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -12,61 +16,85 @@ export default function SignInPage() {
   async function handleSubmit(e) {
     e.preventDefault()
     try {
-      const result = await signIn("credentials", { 
-        email, 
+      const result = await signIn("credentials", {
+        email,
         password,
-        redirect: false 
+        redirect: false,
       })
       if (result.error) {
         setError(result.error)
       } else {
         window.location.href = "/"
       }
-    } catch (error) {
+    } catch {
       setError("Authentication error. Please try again.")
     }
   }
 
   return (
-    <div className="min-h-screen p-4 flex items-center justify-center">
-      <div className="bg-white rounded-lg p-8 shadow-md max-w-md w-full">
-        <h2 className="text-2xl font-bold mb-4">Sign In</h2>
-        {error && <p className="text-red-600 mb-4">{error}</p>}
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label htmlFor="email" className="block text-sm font-medium mb-2">Email</label>
-            <input 
-              id="email" 
-              type="email" 
-              email 
-              required
-              className="w-full border rounded p-2"
-              value={email}
-              onChange={e => setEmail(e.target.value)}
-            />
-          </div>
-          <div>
-            <label htmlFor="password" className="block text-sm font-medium mb-2">Password</label>
-            <input 
-              id="password" 
-              type="password" 
-              required
-              className="w-full border rounded p-2"
-              value={password}
-              onChange={e => setPassword(e.target.value)}
-            />
-          </div>
-          <button 
-            type="submit" 
-            className="w-full bg-blue-600 text-white font-medium py-2 rounded hover:bg-blue-700"
-          >
-            Sign In
-          </button>
-          <p className="text-center text-sm mt-4">
-            Do&apos;t have an account? <Link href="/auth/register" className="font underline">Register</Link>
-          </p>
-        </form>
-      </div>
-    </div>
+    <main className="mx-auto max-w-md px-5 py-14 sm:px-8 sm:py-20">
+      <h1 className="font-serif text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
+        Sign in
+      </h1>
+      <p className="mt-3 leading-relaxed text-muted-foreground">
+        Access your submissions, reviews, and notifications.
+      </p>
+
+      {error && (
+        <p
+          role="alert"
+          className="mt-6 border border-red-700/30 bg-red-50 px-4 py-3 text-sm text-red-900"
+        >
+          {error}
+        </p>
+      )}
+
+      <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+        <div>
+          <label htmlFor="email" className={labelClass}>
+            Email
+          </label>
+          <input
+            id="email"
+            type="email"
+            autoComplete="email"
+            required
+            className={fieldClass}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </div>
+        <div>
+          <label htmlFor="password" className={labelClass}>
+            Password
+          </label>
+          <input
+            id="password"
+            type="password"
+            autoComplete="current-password"
+            required
+            className={fieldClass}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </div>
+        <button
+          type="submit"
+          className="w-full rounded-sm bg-accent px-6 py-2.5 text-base font-medium text-accent-foreground hover:bg-accent-hover"
+        >
+          Sign in
+        </button>
+      </form>
+
+      <p className="mt-8 border-t border-border pt-5 text-sm text-muted-foreground">
+        Don&apos;t have an account?{" "}
+        <Link
+          href="/auth/register"
+          className="font-medium text-accent underline underline-offset-4 hover:text-accent-hover"
+        >
+          Register
+        </Link>
+      </p>
+    </main>
   )
 }
