@@ -13,22 +13,24 @@ generator client {
 // === Core Entities ===
 
 model User {
-  id              String          @id @default(uuid())
-  email           String          @unique
-  name            String?
-  passwordHash    String
-  roleId          String
-  role            Role             @relation(fields: [roleId], references: [id])
-  emailVerified   DateTime?
-  createdAt       DateTime        @default(now())
-  updatedAt       DateTime        @updatedAt
-  profile         Profile?   @relation
-  submissions     Submission[]
-  reviews         Review[]
-  authors         Author[]
-  reviewers       Reviewer[]
-  editorialDecisions EditorialDecision[]
-  auditLogs       AuditLog[]
+  id                   String          @id @default(uuid())
+  email                String          @unique
+  name                 String?
+  passwordHash         String
+  roleId               String
+  role                 Role            @relation(fields: [roleId], references: [id])
+  emailVerified        DateTime?
+  createdAt            DateTime        @default(now())
+  updatedAt            DateTime        @updatedAt
+  profile              Profile?        @relation
+  submissions          Submission[]
+  reviews              Review[]
+  authors              Author[]
+  reviewers            Reviewer[]
+  editorialDecisions   EditorialDecision[]
+  auditLogs            AuditLog[]
+  notifications        Notification[]
+  notificationPreference NotificationPreference?
 }
 
 model Role {
@@ -98,7 +100,7 @@ model Author {
   submissionId    String
   userId          String   // The submitting student or additional author
   authorOrder     Int      @default(1)
-  isCorresponding Boolean     @default(false)
+  isCorresponding Boolean   @default(false)
   user            User?    @relation(fields: [userId], references: [id])
   submission      Submission @relation(fields: [submissionId], references: [id])
 }
@@ -213,4 +215,31 @@ model AuditLog {
   details          Json?
   createdAt        DateTime @default(now())
   user             User?    @relation(fields: [userId], references: [id])
+}
+
+model Notification {
+  id               String   @id @default(uuid())
+  userId           String
+  type             String   //: editorial_decision, review_assignment, submission_status, payment, system
+  title            String
+  message          String
+  read             Boolean   @default(false)
+  link             String?   // URL to navigate to when clicked
+  metadata         Json?     // additional context (submissionId, etc.)
+  createdAt        DateTime  @default(now())
+  readAt           DateTime?
+  user             User      @relation(fields: [userId], references: [id])
+}
+
+model NotificationPreference {
+  id               String   @id @default(uuid())
+  userId           String   @unique
+  emailNotifications   Boolean   @default(true)
+  inAppNotifications   Boolean   @default(true)
+  editorialDecision    Boolean   @default(true)
+  reviewAssignment     Boolean   @default(true)
+  submissionStatus     Boolean   @default(true)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  user               User      @relation(fields: [userId], references: [id])
 }
