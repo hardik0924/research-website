@@ -1,34 +1,19 @@
-import { NextResponse } from "next/server"
-import { markNotificationRead } from "@/lib/notifications"
+import { getRequestActor, privateJson } from "@/lib/request-actor"
 
-// PATCH /api/notifications/[id] — mark a notification as read
 export async function PATCH(req, { params }) {
+  const { actor, prisma, response } = await getRequestActor(req)
+  if (response) return response
+
   try {
     const { id } = await params
-    const { searchParams } = new URL(req.url)
-    const userId = searchParams.get("userId")
-
-    if (!userId) {
-      return NextResponse.json({ error: "userId is required" }, { status: 400 })
-    }
-
-    const notification = await markNotificationRead({
-      notificationId: id,
-      userId,
+    const notification = await prisma.notification.update({
+      where: { id, userId: actor.id },
+      data: { read: true, readAt: new Date() },
+      select: { id: true, type: true, title: true, message: true, read: true, link: true, createdAt: true, readAt: true },
     })
-
-    if (!notification) {
-      return NextResponse.json(
-        { error: "Notification not found" },
-        { status: 404 }
-      )
-    }
-
-    return NextResponse.json(notification)
-  } catch {
-    return NextResponse.json(
-      { error: "Failed to mark notification as read" },
-      { status: 500 }
-    )
+    return privateJson(notification)
+  } catch (error) {
+    if (error?.code === "P2025") return privateJson({ error: "Notification not found" }, 404)
+    return privateJson({ error: "Failed to mark notification as read" }, 503)
   }
 }

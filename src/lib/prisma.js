@@ -1,46 +1,28 @@
-// Prisma client singleton with graceful fallback when database is unavailable.
-// Uses dynamic import to avoid build-time failures without PostgreSQL.
+// Lazily create one PostgreSQL client per process, including during development.
+// No implicit database or fake user is created when configuration is missing.
+const globalForPrisma = globalThis
+let clientPromise
 
-let PrismaClient = null
-let prismaClientPromise = null
-
-async function loadPrismaClient() {
-  if (PrismaClient) return PrismaClient
-  if (!prismaClientPromise) {
-    prismaClientPromise = (async () => {
+export async function getPrisma() {
+  if (!process.env.DATABASE_URL) return null
+  if (globalForPrisma.prisma) return globalForPrisma.prisma
+  if (!clientPromise) {
+    clientPromise = (async () => {
       try {
-        const mod = await import("@prisma/client")
-        PrismaClient = mod.PrismaClient
-        return PrismaClient
+        const [{ PrismaClient }, { PrismaPg }] = await Promise.all([
+          import("@prisma/client"),
+          import("@prisma/adapter-pg"),
+        ])
+        const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL })
+        const prisma = new PrismaClient({ adapter, log: ["error"] })
+        globalForPrisma.prisma = prisma
+        return prisma
       } catch {
         return null
       }
     })()
   }
-  return prismaClientPromise
-}
-
-const globalForPrisma = globalThis
-
-export async function getPrisma() {
-  const PC = await loadPrismaClient()
-  if (!PC) return null
-
-  if (globalForPrisma.prisma) {
-    return globalForPrisma.prisma
-  }
-
-  try {
-    const instance = new PC({
-      log: process.env.NODE_ENV === "development" ? ["query", "error"] : ["error"],
-    })
-
-    if (process.env.NODE_ENV !== "production") {
-      globalForPrisma.prisma = instance
-    }
-
-    return instance
-  } catch {
-    return null
-  }
+  const client = await clientPromise
+  if (!client) clientPromise = undefined
+  return client
 }

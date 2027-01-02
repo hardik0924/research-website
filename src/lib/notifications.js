@@ -67,7 +67,7 @@ export async function markNotificationRead({ notificationId, userId }) {
   const prisma = await getPrisma()
   if (prisma) {
     return prisma.notification.update({
-      where: { id: notificationId },
+      where: { id: notificationId, userId },
       data: { read: true, readAt: new Date() },
     })
   }

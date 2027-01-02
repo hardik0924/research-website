@@ -1,56 +1,25 @@
-import { NextResponse } from "next/server"
-import { createNotification, listNotifications, getUnreadCount } from "@/lib/notifications"
+import { getRequestActor, privateJson } from "@/lib/request-actor"
 
-// GET /api/notifications — list notifications for the current user
 export async function GET(req) {
+  const { actor, prisma, response } = await getRequestActor(req)
+  if (response) return response
+
+  const rawLimit = Number(new URL(req.url).searchParams.get("limit") || 50)
+  const limit = Number.isInteger(rawLimit) ? Math.max(1, Math.min(rawLimit, 100)) : 50
+
   try {
-    const { searchParams } = new URL(req.url)
-    const userId = searchParams.get("userId")
-    const limit = Number(searchParams.get("limit")) || 50
-
-    if (!userId) {
-      return NextResponse.json({ error: "userId is required" }, { status: 400 })
-    }
-
-    const notifications = await listNotifications({ userId, limit })
-    const unreadCount = await getUnreadCount({ userId })
-
-    return NextResponse.json({ notifications, unreadCount })
+    const [notifications, unreadCount] = await Promise.all([
+      prisma.notification.findMany({
+        where: { userId: actor.id },
+        select: { id: true, type: true, title: true, message: true, read: true, link: true, createdAt: true, readAt: true },
+        orderBy: { createdAt: "desc" }, take: limit,
+      }),
+      prisma.notification.count({ where: { userId: actor.id, read: false } }),
+    ])
+    return privateJson({ notifications, unreadCount })
   } catch {
-    return NextResponse.json(
-      { error: "Failed to load notifications" },
-      { status: 500 }
-    )
+    return privateJson({ error: "Failed to load notifications" }, 503)
   }
 }
 
-// POST /api/notifications — create a notification
-export async function POST(req) {
-  try {
-    const body = await req.json()
-    const { userId, type, title, message, link, metadata } = body
-
-    if (!userId || !type || !title || !message) {
-      return NextResponse.json(
-        { error: "userId, type, title, and message are required" },
-        { status: 400 }
-      )
-    }
-
-    const notification = await createNotification({
-      userId,
-      type,
-      title,
-      message,
-      link,
-      metadata,
-    })
-
-    return NextResponse.json(notification, { status: 201 })
-  } catch {
-    return NextResponse.json(
-      { error: "Failed to create notification" },
-      { status: 500 }
-    )
-  }
-}
+// Notification creation is an internal server operation, never a public API.
