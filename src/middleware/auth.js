@@ -1,21 +1,25 @@
 // Authentication and authorization middleware for Next.js
+// Uses advanced RBAC from src/lib/rbac with role hierarchy,
+// granular CRUD permissions, and super admin support.
 
-import { withAuth } from "next-auth/middleware"
+import {
+  USER_ROLES,
+  hasRole,
+  hasPermission,
+  canAccess,
+  getManageableRoles as rbacGetManageableRoles,
+  canAssignRole as rbacCanAssignRole,
+} from "@/lib/rbac"
 
-// Role definitions based on the platform requirements
-export const ROLES = {
-  STUDENT: "student",
-  REVIEWER: "reviewer", 
-  EDITOR: "editor",
-  ADMIN: "admin"
-}
+// Role constants (re-exported for backward compatibility)
+export const ROLES = USER_ROLES
 
-// Authorization checks
+// Authorization checks - role-based (with hierarchy support)
 export const withRole = (allowedRoles) => {
   return async (req) => {
     const { data: session } = await import("next-auth").getSession({
       req,
-      secret: process.env.NEXTAUTH_SECRET
+      secret: process.env.NEXTAUTH_SECRET,
     })
 
     if (!session || !session.user) {
@@ -23,9 +27,36 @@ export const withRole = (allowedRoles) => {
       return Response.redirect(url, 302)
     }
 
-    // Check if user's role is in the allowed list
-    const userRole = session.user.role
-    if (!allowedRoles.includes(userRole)) {
+    // Check if user's role satisfies any of the allowed roles (with hierarchy)
+    const userRole = session.user.role || USER_ROLES.STUDENT
+    const hasAnyRole = allowedRoles.some((role) => hasRole(userRole, role))
+
+    if (!hasAnyRole) {
+      return new Response("Unauthorized - insufficient permissions", { status: 403 })
+    }
+
+    return null // Authorization passed
+  }
+}
+
+// Permission-based authorization (granular CRUD per resource)
+export const withPermission = (resource, action) => {
+  return async (req) => {
+    const { data: session } = await import("next-auth").getSession({
+      req,
+      secret: process.env.NEXTAUTH_SECRET,
+    })
+
+    if (!session || !session.user) {
+      const url = new URL("/auth/signin", req.url)
+      return Response.redirect(url, 302)
+    }
+
+    const userRole = session.user.role || USER_ROLES.STUDENT
+    const userId = session.user.id || "dev-user"
+    const permission = `${resource}:${action}`
+
+    if (!hasPermission(userRole, userId, permission)) {
       return new Response("Unauthorized - insufficient permissions", { status: 403 })
     }
 
@@ -34,66 +65,44 @@ export const withRole = (allowedRoles) => {
 }
 
 // Specific role guards
-export const isStudent = (userRole) => userRole === ROLES.STUDENT
-export const isReviewer = (userRole) => userRole === ROLES.REVIEWER
-export const isEditor = (userRole) => userRole === ROLES.EDITOR
-export const isAdmin = (userRole) => userRole === ROLES.ADMIN
+export const isStudent = (userRole) => userRole === USER_ROLES.STUDENT
+export const isReviewer = (userRole) => userRole === USER_ROLES.REVIEWER
+export const isEditor = (userRole) => userRole === USER_ROLES.EDITOR
+export const isAdmin = (userRole) => userRole === USER_ROLES.ADMIN
+export const isSuperAdmin = (userRole) => userRole === USER_ROLES.SUPER_ADMIN
 
-// Permission matrix for the research platform
-export const PERMISSIONS = {
-  // Students can
-  [ROLES.STUDENT]: [
-    "submit-manuscript",
-    "view-own-submissions",
-    "edit-own-profile",
-    "withdraw-own-submission"
-  ],
-  
-  // Reviewers can
-  [ROLES.REVIEWER]: [
-    "view-assigned-manuscripts",
-    "submit-review",
-    "declare-conflict-of-interest"
-  ],
-  
-  // Editors can
-  [ROLES.EDITOR]: [
-    "screen-submissions",
-    "assign-reviewers",
-    "issue-edicial-decisions",
-    "manage-reviewers",
-    "view-confidential-reviewer-comments"
-  ],
-  
-  // Administrators can
-  [ROLES.ADMIN]: [
-    "manage-users",
-    "manage-journals",
-    "configure-fees",
-    "view-all-submissions",
-    "manage-publications",
-    "view-audit-logs"
-  ]
+// Check if user can access a resource with CRUD action
+export const withResourceAccess = (resource, action) => {
+  return async (req) => {
+    const { data: session } = await import("next-auth").getSession({
+      req,
+      secret: process.env.NEXTAUTH_SECRET,
+    })
+
+    if (!session || !session.user) {
+      const url = new URL("/auth/signin", req.url)
+      return Response.redirect(url, 302)
+    }
+
+    const userRole = session.user.role || USER_ROLES.STUDENT
+    const userId = session.user.id || "dev-user"
+
+    if (!canAccess(userRole, userId, resource, action)) {
+      return new Response("Unauthorized - insufficient permissions", { status: 403 })
+    }
+
+    return null // Authorization passed
+  }
 }
 
-// Cross-role restrictions (these are enforced server-side)
-export const RESTRICTIONS = {
-  // Reviewers cannot access unassigned manuscripts
-  [ROLES.REVIEWER]: {
-    cannotAccess: ["unassigned-manuscripts"],
-    restrictionMessage: "You can only access manuscripts assigned to you."
-  },
-  
-  // Students cannot access other students' private submissions
-  [ROLES.STUDENT]: {
-    cannotAccess: ["other-students-submissions"],
-    restrictionMessage: "You can only view your own submissions."
-  },
-  
-  // Reviewer confidential comments restriction
-  [ROLES.REVIEWER]: {
-    confidentialCommentsVisibleTo: [ROLES.EDITOR, ROLES.ADMIN]
-  }
+// Get all manageable roles for a given user role (for role assignment UIs)
+export function getManageableRoles(userRole) {
+  return rbacGetManageableRoles(userRole)
+}
+
+// Check if user can assign a target role
+export function canAssignRole(userRole, userId, targetRole) {
+  return rbacCanAssignRole(userRole, userId, targetRole)
 }
 
 export default withRole
