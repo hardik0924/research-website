@@ -57,7 +57,7 @@ export function SiteFooter() {
 
       <div className="border-t border-border">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-5 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <p>© {new Date().getFullYear()} Research Publication.</p>
+          <p>© 2027 Research Publication.</p>
           <p>Research publishing platform.</p>
         </div>
       </div>
