@@ -22,8 +22,6 @@ export default function SubmissionsPage() {
           title,
           abstract,
           keywords: keywords.split(",").map((k) => k.trim()).filter(Boolean),
-          studentId: "dev-student",
-          journalId: "dev-journal",
         }),
       })
       if (!res.ok) {
@@ -50,9 +48,12 @@ export default function SubmissionsPage() {
       if (res.ok) {
         const data = await res.json()
         setSubmissions(data)
+      } else {
+        const data = await res.json()
+        setError(data.error || "Unable to load your drafts")
       }
     } catch {
-      // Ignore load errors in dev
+      setError("Unable to load your drafts. Please try again.")
     }
   }
 
@@ -64,6 +65,7 @@ export default function SubmissionsPage() {
   return (
     <div className="min-h-screen p-4">
       <h1 className="text-3xl font-bold mb-4">Manuscript Submission</h1>
+      <p className="mb-6 text-neutral-600">Save your paper details as a draft. File upload and final submission are not available yet.</p>
 
       <form onSubmit={handleSubmit} className="max-w-2xl mb-8 space-y-4">
         <div>
@@ -109,10 +111,10 @@ export default function SubmissionsPage() {
           disabled={status === "submitting"}
           className="w-full bg-primary-600 text-white font-medium py-2 rounded hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {status === "submitting" ? "Submitting..." : "Submit Manuscript"}
+          {status === "submitting" ? "Submitting..." : "Save draft"}
         </button>
         {error && <p className="text-red-600 text-sm">{error}</p>}
-        {status === "success" && <p className="text-green-600 text-sm">Submitted successfully!</p>}
+        {status === "success" && <p className="text-green-600 text-sm">Draft saved. Manuscript upload is not yet available.</p>}
       </form>
 
       <h2 className="text-2xl font-bold mb-4">Your Submissions</h2>

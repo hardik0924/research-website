@@ -2,6 +2,7 @@ import { withAuth } from "next-auth/middleware"
 import { NextResponse } from "next/server"
 
 export default withAuth({
+  secret: process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET,
   callbacks: {
     authorized: ({ token, req }) => {
       const { pathname } = new URL(req.url)
@@ -17,7 +18,7 @@ export default withAuth({
       }
 
       // Protected routes require a session
-      if (!token) {
+      if (!token || token.authVersion !== 2) {
         return false
       }
 
@@ -43,5 +44,5 @@ export default withAuth({
 })
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/submissions/:path*", "/admin/:path*"],
+  matcher: ["/dashboard/:path*", "/submissions/:path*", "/admin/:path*", "/notifications/:path*"],
 }

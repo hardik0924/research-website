@@ -1,17 +1,16 @@
 import Link from "next/link"
+import { Suspense } from "react"
+import { cookies, headers } from "next/headers"
+import { revalidatePath } from "next/cache"
+import { getRequestActor } from "@/lib/request-actor"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { listNotifications, markNotificationRead } from "@/lib/notifications"
 
 export const metadata = {
   title: "Notifications | Research Journal",
   description: "View and manage your notifications.",
-  alternates: {
-    canonical: "https://researchjournal.example/notifications",
-  },
+  robots: { index: false, follow: false },
 }
-
-const USER_ID = "dev-user"
 
 const typeLabel = {
   editorial_decision: "Editorial Decision",
@@ -21,14 +20,48 @@ const typeLabel = {
   system: "System",
 }
 
-async function markReadAction(formData) {
-  "use server"
-  const notificationId = formData.get("notificationId")
-  await markNotificationRead({ notificationId, userId: USER_ID })
+async function getPageActor() {
+  const [cookieStore, headerStore] = await Promise.all([cookies(), headers()])
+  return getRequestActor({ cookies: cookieStore, headers: new Headers(headerStore) })
 }
 
-export default async function NotificationsPage() {
-  const notifications = await listNotifications({ userId: USER_ID, limit: 50 })
+async function markReadAction(formData) {
+  "use server"
+  const { actor, prisma, response } = await getPageActor()
+  if (response) return
+  const notificationId = formData.get("notificationId")
+  if (typeof notificationId !== "string") return
+  await prisma.notification.updateMany({
+    where: { id: notificationId, userId: actor.id },
+    data: { read: true, readAt: new Date() },
+  })
+  revalidatePath("/notifications")
+}
+
+export default function NotificationsPage() {
+  return (
+    <Suspense fallback={<p className="mx-auto max-w-3xl p-6">Loading notifications…</p>}>
+      <PrivateNotifications />
+    </Suspense>
+  )
+}
+
+async function PrivateNotifications() {
+  const { actor, prisma, response } = await getPageActor()
+  if (response) {
+    return <p className="mx-auto max-w-3xl p-6">{response.status === 401 ? "Sign in to view your notifications." : "Notifications are temporarily unavailable."}</p>
+  }
+  let notifications
+  try {
+    notifications = await prisma.notification.findMany({
+      where: { userId: actor.id },
+      select: { id: true, type: true, title: true, message: true, read: true, link: true, createdAt: true },
+      orderBy: { createdAt: "desc" },
+      take: 50,
+    })
+  } catch {
+    return <p className="mx-auto max-w-3xl p-6" role="alert">Notifications are temporarily unavailable.</p>
+  }
   const unreadCount = notifications.filter((n) => !n.read).length
 
   return (
