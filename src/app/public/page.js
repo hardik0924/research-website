@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/rules-of-hook */
 "use client"
 
 import { useState } from "react"

@@ -1,6 +1,6 @@
-/* eslint-disable react-hooks/rules-of-hook */
 "use client"
 
+import Link from "next/link"
 import { signIn } from "next-auth/react"
 import { useState } from "react"
 
@@ -63,7 +63,7 @@ export default function SignInPage() {
             Sign In
           </button>
           <p className="text-center text-sm mt-4">
-            Don't have an account? <a href="/auth/register" className="font underline">Register</a>
+            Do&apos;t have an account? <Link href="/auth/register" className="font underline">Register</Link>
           </p>
         </form>
       </div>

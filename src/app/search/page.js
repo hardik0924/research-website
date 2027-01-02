@@ -1,9 +1,6 @@
-"use client"
-
-import { useMemo, useState } from "react"
+import Link from "next/link"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import Link from "next/link"
 
 export const metadata = {
   title: "Search | Research Journal",
@@ -52,26 +49,22 @@ const publishedArticles = [
   },
 ]
 
-export default function SearchPage() {
-  const [query, setQuery] = useState("")
+export default function SearchPage({ searchParams }) {
+  const query = searchParams.q || ""
 
-  const results = useMemo(() => {
-    if (!query.trim()) {
-      return []
-    }
-    const q = query.toLowerCase().trim()
-    return publishedArticles.filter(
-      (article) =>
-        article.title.toLowerCase().includes(q) ||
-        article.authors.some((a) => a.toLowerCase().includes(q)) ||
-        article.abstract.toLowerCase().includes(q) ||
-        article.keywords.some((k) => k.toLowerCase().includes(q))
-    )
-  }, [query])
-
-  const handleSearch = (e) => {
-    e.preventDefault()
-  }
+  const results = query.trim()
+    ? publishedArticles.filter(
+        (article) =>
+          article.title.toLowerCase().includes(query.toLowerCase().trim()) ||
+          article.authors.some((a) =>
+            a.toLowerCase().includes(query.toLowerCase().trim())
+          ) ||
+          article.abstract.toLowerCase().includes(query.toLowerCase().trim()) ||
+          article.keywords.some((k) =>
+            k.toLowerCase().includes(query.toLowerCase().trim())
+          )
+      )
+    : []
 
   return (
     <div className="min-h-screen bg-background p-4">
@@ -86,12 +79,12 @@ export default function SearchPage() {
 
       <main className="max-w-3xl mx-auto mt-8 p-4 space-y-8">
         <Card className="border-neutral-200">
-          <form onSubmit={handleSearch} className="flex gap-2">
+          <form action="/search" method="GET" className="flex gap-2">
             <input
               type="text"
+              name="q"
               placeholder="Search articles..."
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              defaultValue={query}
               className="flex-1 border rounded-lg p-3 text-neutral-900 focus:ring-2 focus:ring-primary-500"
               aria-label="Search articles"
             />
@@ -112,9 +105,7 @@ export default function SearchPage() {
 
         {query.trim() && results.length === 0 && (
           <div className="text-center py-12">
-            <p className="text-neutral-500">
-              No articles found matching &quot;{query}&quot;.
-            </p>
+            <p className="text-neutral-500">No articles found matching &quot;{query}&quot;.</p>
           </div>
         )}
 

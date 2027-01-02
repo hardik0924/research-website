@@ -2,29 +2,6 @@
 // Sends in-app notifications and (optionally) email notifications.
 // Gracefully degrades when the Prisma client / database is unavailable.
 
-let PrismaClient = null
-try {
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { PrismaClient: PC } = require("@prisma/client")
-  PrismaClient = PC
-} catch {
-  // Prisma client not generated (requires PostgreSQL). Fallback below.
-}
-
-const globalForPrisma = globalThis
-
-export const prisma =
-  globalForPrisma.prisma ||
-  (PrismaClient
-    ? new PrismaClient({
-        log: process.env.NODE_ENV === "development" ? ["error"] : [],
-      })
-    : null)
-
-if (process.env.NODE_ENV !== "development" && prisma) {
-  globalForPrisma.prisma = prisma
-}
-
 // In-memory fallback store used when the database is unavailable.
 const fallbackNotifications = []
 
@@ -37,6 +14,8 @@ export async function createNotification({
   link,
   metadata,
 }) {
+  const { getPrisma } = await import("@/lib/prisma")
+  const prisma = await getPrisma()
   if (prisma) {
     return prisma.notification.create({
       data: {
@@ -67,6 +46,8 @@ export async function createNotification({
 
 // List notifications for a user, newest first.
 export async function listNotifications({ userId, limit = 50 }) {
+  const { getPrisma } = await import("@/lib/prisma")
+  const prisma = await getPrisma()
   if (prisma) {
     return prisma.notification.findMany({
       where: { userId },
@@ -82,6 +63,8 @@ export async function listNotifications({ userId, limit = 50 }) {
 
 // Mark a notification as read.
 export async function markNotificationRead({ notificationId, userId }) {
+  const { getPrisma } = await import("@/lib/prisma")
+  const prisma = await getPrisma()
   if (prisma) {
     return prisma.notification.update({
       where: { id: notificationId },
@@ -100,6 +83,8 @@ export async function markNotificationRead({ notificationId, userId }) {
 
 // Get unread notification count for a user.
 export async function getUnreadCount({ userId }) {
+  const { getPrisma } = await import("@/lib/prisma")
+  const prisma = await getPrisma()
   if (prisma) {
     return prisma.notification.count({ where: { userId, read: false } })
   }
