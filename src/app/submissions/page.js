@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { PageHeader } from "@/components/page-header"
 
 export default function SubmissionsPage() {
   const [title, setTitle] = useState("")
@@ -63,11 +64,11 @@ export default function SubmissionsPage() {
   }, [])
 
   return (
-    <div className="min-h-screen p-4">
-      <h1 className="text-3xl font-bold mb-4">Manuscript Submission</h1>
-      <p className="mb-6 text-neutral-600">Save your paper details as a draft. File upload and final submission are not available yet.</p>
+    <>
+      <PageHeader title="Manuscript submission" description="Save your paper details as a draft. File upload and final submission are not available yet." />
+      <main className="mx-auto max-w-5xl px-5 py-12 sm:px-8">
 
-      <form onSubmit={handleSubmit} className="max-w-2xl mb-8 space-y-4">
+      <form onSubmit={handleSubmit} className="max-w-2xl mb-12 space-y-5 border border-border bg-white p-6 sm:p-8">
         <div>
           <label htmlFor="title" className="block text-sm font-medium mb-1">
             Title
@@ -76,7 +77,7 @@ export default function SubmissionsPage() {
             id="title"
             type="text"
             required
-            className="w-full border rounded p-2"
+            className="w-full rounded-sm border border-border bg-white px-3 py-3 text-base"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
           />
@@ -89,7 +90,7 @@ export default function SubmissionsPage() {
             id="abstract"
             rows={4}
             required
-            className="w-full border rounded p-2"
+            className="w-full rounded-sm border border-border bg-white px-3 py-3 text-base"
             value={abstract}
             onChange={(e) => setAbstract(e.target.value)}
           />
@@ -101,7 +102,7 @@ export default function SubmissionsPage() {
           <input
             id="keywords"
             type="text"
-            className="w-full border rounded p-2"
+            className="w-full rounded-sm border border-border bg-white px-3 py-3 text-base"
             value={keywords}
             onChange={(e) => setKeywords(e.target.value)}
           />
@@ -109,12 +110,12 @@ export default function SubmissionsPage() {
         <button
           type="submit"
           disabled={status === "submitting"}
-          className="w-full bg-primary-600 text-white font-medium py-2 rounded hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full bg-accent text-white font-medium py-3 rounded-sm hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {status === "submitting" ? "Submitting..." : "Save draft"}
+          {status === "submitting" ? "Saving…" : "Save draft"}
         </button>
-        {error && <p className="text-red-600 text-sm">{error}</p>}
-        {status === "success" && <p className="text-green-600 text-sm">Draft saved. Manuscript upload is not yet available.</p>}
+        {error && <p role="alert" className="text-red-700 text-sm">{error}</p>}
+        {status === "success" && <p role="status" className="text-green-700 text-sm">Draft saved. Manuscript upload is not yet available.</p>}
       </form>
 
       <h2 className="text-2xl font-bold mb-4">Your Submissions</h2>
@@ -123,7 +124,7 @@ export default function SubmissionsPage() {
       ) : (
         <ul className="space-y-2">
           {submissions.map((s) => (
-            <li key={s.id} className="p-4 border rounded">
+            <li key={s.id} className="p-5 border border-border bg-white">
               <h3 className="text-lg font-semibold">{s.title}</h3>
               <p className="text-sm text-neutral-600">{s.status}</p>
               {s.abstract && <p className="text-sm">{s.abstract}</p>}
@@ -131,6 +132,7 @@ export default function SubmissionsPage() {
           ))}
         </ul>
       )}
-    </div>
+      </main>
+    </>
   )
 }

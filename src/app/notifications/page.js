@@ -65,11 +65,11 @@ async function PrivateNotifications() {
   const unreadCount = notifications.filter((n) => !n.read).length
 
   return (
-    <div className="min-h-screen bg-background p-4">
-      <header className="border-b bg-card px-4 py-6">
-        <div className="max-w-4xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div className="bg-background">
+      <header className="border-b border-border bg-white px-5 py-12">
+        <div className="max-w-5xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold">Notifications</h1>
+            <h1 className="font-serif text-4xl font-bold">Notifications</h1>
             <p className="text-neutral-600 text-lg mt-2">
               Stay updated on editorial decisions, review assignments, and
               submission status changes.
@@ -83,14 +83,14 @@ async function PrivateNotifications() {
         </div>
       </header>
 
-      <main className="max-w-3xl mx-auto mt-8 p-4 space-y-6">
+      <main className="max-w-3xl mx-auto px-5 py-12 space-y-6">
         {notifications.length === 0 && (
           <div className="text-center py-16">
             <Card className="border-neutral-200 p-8 text-center">
               <p className="text-neutral-500 text-lg">
                 No notifications yet.
               </p>
-              <p className="text-neutral-400 text-sm mt-2">
+              <p className="text-muted-foreground text-sm mt-2">
                 Notifications for editorial decisions, review assignments, and
                 submission status updates will appear here.
               </p>
@@ -104,7 +104,7 @@ async function PrivateNotifications() {
               <Card
                 key={notification.id}
                 className={`border-neutral-200 ${
-                  !notification.read ? "bg-primary-50 border-primary-100" : ""
+                  !notification.read ? "bg-accent-soft border-accent/30" : ""
                 }`}
               >
                 <div className="flex flex-col md:flex-row md:items-start justify-between gap-3 mb-3">
@@ -112,7 +112,7 @@ async function PrivateNotifications() {
                     <Badge
                       variant={notification.read ? "secondary" : "default"}
                       className={`text-xs ${
-                        !notification.read ? "bg-primary-100 text-primary-900" : ""
+                        !notification.read ? "bg-accent-soft text-accent" : ""
                       }`}
                     >
                       {typeLabel[notification.type] || notification.type}
@@ -123,7 +123,7 @@ async function PrivateNotifications() {
                       </Badge>
                     )}
                   </div>
-                  <span className="text-xs text-neutral-400">
+                  <span className="text-xs text-muted-foreground">
                     {new Date(notification.createdAt).toLocaleString()}
                   </span>
                 </div>
@@ -144,7 +144,7 @@ async function PrivateNotifications() {
                     <input type="hidden" name="notificationId" value={notification.id} />
                     <button
                       type="submit"
-                      className="text-xs text-primary-600 hover:underline font-medium"
+                      className="text-xs text-accent hover:underline font-medium"
                     >
                       Mark as read
                     </button>
@@ -156,8 +156,8 @@ async function PrivateNotifications() {
         )}
       </main>
 
-      <div className="mt-8 flex justify-end">
-        <Link href="/" className="inline-flex items-center gap-2 text-primary-600 hover:underline text-sm font-medium">
+      <div className="mx-auto max-w-3xl px-5 pb-12 flex justify-end">
+        <Link href="/" className="inline-flex items-center gap-2 text-accent hover:underline text-sm font-medium">
           Return to Home
         </Link>
       </div>

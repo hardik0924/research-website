@@ -1,4 +1,4 @@
-import { FC } from "react"
+﻿import { FC } from "react"
 
 export interface CardProps {
   children: React.ReactNode
@@ -7,17 +7,13 @@ export interface CardProps {
 }
 
 const cardVariants = {
-  default: "rounded-md bg-white p-6 shadow-sm",
-  elevated: "rounded-md bg-white p-6 shadow-md",
-  bordered: "rounded-md border border-border p-6"
+  default: "border border-border bg-background p-6",
+  elevated: "border border-border bg-muted p-6",
+  bordered: "border border-border bg-background p-6"
 }
 
 export const Card: FC<CardProps> = ({ children, variant = "default", className }) => {
-  const classes = [
-    "rounded-md bg-white p-6",
-    cardVariants[variant],
-    className
-  ].filter(Boolean).join(" ")
+  const classes = [cardVariants[variant], className].filter(Boolean).join(" ")
 
   return <div className={classes}>{children}</div>
 }

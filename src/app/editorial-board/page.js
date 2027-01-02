@@ -1,74 +1,80 @@
-import { Card } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
 import Link from "next/link"
+import { PageHeader } from "@/components/page-header"
 
 export const metadata = {
   title: "Editorial Board | Research Journal",
   description: "Meet the verified editorial board members of the research journal.",
 }
 
+const responsibilities = [
+  "Overseeing manuscript review and editorial decisions",
+  "Assigning appropriate reviewers to submissions",
+  "Ensuring confidentiality and conflict-of-interest policies",
+  "Maintaining transparent and fair publication standards",
+]
+
 export default function EditorialBoardPage() {
   return (
-    <div className="min-h-screen bg-background p-4">
-      <header className="border-b bg-card px-4 py-6">
-        <div className="max-w-4xl mx-auto">
-          <h1 className="text-3xl font-bold">Editorial Board</h1>
-          <p className="text-neutral-600 text-lg mt-2">
-            Verified editorial board members overseeing the peer-review process
-          </p>
-        </div>
-      </header>
+    <>
+      <PageHeader
+        title="Editorial Board"
+        description="Verified editorial board members overseeing the peer-review process."
+      />
 
-      <main className="max-w-4xl mx-auto mt-8 p-4 space-y-8">
-        <Card className="border-neutral-200">
-          <h2 className="text-2xl font-bold mb-4">Editorial Board Members</h2>
-          <p className="text-neutral-600 mb-6">
+      <main className="mx-auto max-w-3xl space-y-12 px-5 py-12 sm:px-8 sm:py-16">
+        <section>
+          <h2 className="font-serif text-2xl font-bold text-foreground">
+            Editorial board members
+          </h2>
+          <p className="mt-3 leading-relaxed text-muted-foreground">
             The editorial board consists of verified members who have been
-            approved by the journal&rsquo;s editorial leadership. Member information
-            is displayed only after verification.
+            approved by the journal&rsquo;s editorial leadership. Member
+            information is displayed only after verification.
           </p>
-          <div className="bg-neutral-50 rounded-lg p-6 border border-neutral-100">
-            <h3 className="text-lg font-semibold text-neutral-900 mb-2">
+          <div className="mt-6 border-l-2 border-accent pl-5">
+            <h3 className="font-serif text-lg font-bold text-foreground">
               No verified members yet
             </h3>
-            <p className="text-neutral-600 text-sm mb-4">
+            <p className="mt-2 leading-relaxed text-muted-foreground">
               Editorial board members will be listed here once they have been
               verified and approved by authorized personnel.
             </p>
-            <p className="text-neutral-500 text-sm">
+            <p className="mt-2 text-base leading-relaxed text-muted-foreground">
               Roles shown will include editor-in-chief, associate editors, and
               board members, along with their affiliations and institutional
               links where verified.
             </p>
           </div>
-        </Card>
+        </section>
 
-        <Card className="border-neutral-200">
-          <h2 className="text-2xl font-bold mb-4">About the Editorial Process</h2>
-          <p className="text-neutral-600 mb-4">
+        <section>
+          <h2 className="font-serif text-2xl font-bold text-foreground">
+            About the editorial process
+          </h2>
+          <p className="mt-3 leading-relaxed text-muted-foreground">
             The editorial board is responsible for maintaining the integrity of
             the peer-review process, including:
           </p>
-          <ul className="list-disc list-inside text-neutral-600 space-y-2 mb-6">
-            <li>Overseeing manuscript review and editorial decisions</li>
-            <li>Assigning appropriate reviewers to submissions</li>
-            <li>Ensuring confidentiality and conflict-of-interest policies</li>
-            <li>Maintaining transparent and fair publication standards</li>
+          <ul className="mt-4 list-disc space-y-2 pl-5 leading-relaxed text-muted-foreground marker:text-muted-foreground">
+            {responsibilities.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
           </ul>
-          <div className="flex items-start gap-3">
-            <Badge variant="default" className="shrink-0">Verified Members Only</Badge>
-            <span className="text-neutral-600 text-sm">
-              Affiliations and roles displayed only where explicitly approved
-            </span>
-          </div>
-        </Card>
+          <p className="mt-5 text-base leading-relaxed text-muted-foreground">
+            Only verified members are listed. Affiliations and roles are shown
+            where explicitly approved by the editorial leadership.
+          </p>
+        </section>
 
-        <div className="flex justify-end">
-          <Link href="/" className="inline-flex items-center gap-2 text-primary-600 hover:underline text-sm font-medium">
-            Return to Home
+        <p className="border-t border-border pt-5">
+          <Link
+            href="/"
+            className="text-base font-medium text-accent underline underline-offset-4 hover:text-accent-hover"
+          >
+            Return to home
           </Link>
-        </div>
+        </p>
       </main>
-    </div>
+    </>
   )
 }

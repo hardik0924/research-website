@@ -1,4 +1,4 @@
-import { FC, HTMLAttributes, LabelHTMLAttributes } from "react"
+﻿import { FC, LabelHTMLAttributes } from "react"
 
 export interface LabelProps extends LabelHTMLAttributes<HTMLLabelElement> {
   className?: string
@@ -8,7 +8,7 @@ export const Label: FC<LabelProps> = ({ className, ...props }) => {
   return (
     <label
       className={[
-        "block text-sm font-medium text-neutral-700 mb-1",
+        "mb-1.5 block text-sm font-medium text-foreground",
         className,
       ]
         .filter(Boolean)
