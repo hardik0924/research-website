@@ -3,6 +3,10 @@
 import Link from "next/link"
 import { useState } from "react"
 
+const fieldClass =
+  "block w-full rounded-sm border border-border bg-background px-3 py-2.5 text-base text-foreground placeholder:text-muted-foreground focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25"
+const labelClass = "mb-1.5 block text-sm font-medium text-foreground"
+
 export default function RegisterPage() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -29,56 +33,86 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen p-4 flex items-center justify-center">
-      <div className="bg-white rounded-lg p-8 shadow-md max-w-md w-full">
-        <h2 className="text-2xl font-bold mb-4">Register</h2>
-        {error && <p className="text-red-600 mb-4">{error}</p>}
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label htmlFor="email" className="block text-sm font-medium mb-2">Email</label>
-            <input 
-              id="email" 
-              type="email" 
-              email 
-              required
-              className="w-full border rounded p-2"
-              value={email}
-              onChange={e => setEmail(e.target.value)}
-            />
-          </div>
-          <div>
-            <label htmlFor="name" className="block text-sm font-medium mb-2">Name</label>
-            <input 
-              id="name" 
-              type="text" 
-              required
-              className="w-full border rounded p-2"
-              value={name}
-              onChange={e => setName(e.target.value)}
-            />
-          </div>
-          <div>
-            <label htmlFor="password" className="block text-sm font-medium mb-2">Password</label>
-            <input 
-              id="password" 
-              type="password" 
-              required
-              className="w-full border rounded p-2"
-              value={password}
-              onChange={e => setPassword(e.target.value)}
-            />
-          </div>
-          <button 
-            type="submit" 
-            className="w-full bg-green-600 text-white font-medium py-2 rounded hover:bg-green-700"
-          >
-            Register
-          </button>
-          <p className="text-center text-sm mt-4">
-            Already have an account? <Link href="/auth/signin" className="font underline">Sign in</Link>
-          </p>
-        </form>
-      </div>
-    </div>
+    <main className="mx-auto max-w-md px-5 py-14 sm:px-8 sm:py-20">
+      <h1 className="font-serif text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
+        Create an account
+      </h1>
+      <p className="mt-3 leading-relaxed text-muted-foreground">
+        Register to submit manuscripts and follow their progress.
+      </p>
+
+      {error && (
+        <p
+          role="alert"
+          className="mt-6 border border-red-700/30 bg-red-50 px-4 py-3 text-sm text-red-900"
+        >
+          {error}
+        </p>
+      )}
+
+      <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+        <div>
+          <label htmlFor="name" className={labelClass}>
+            Full name
+          </label>
+          <input
+            id="name"
+            type="text"
+            autoComplete="name"
+            required
+            className={fieldClass}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </div>
+        <div>
+          <label htmlFor="email" className={labelClass}>
+            Email
+          </label>
+          <input
+            id="email"
+            type="email"
+            autoComplete="email"
+            required
+            className={fieldClass}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </div>
+        <div>
+          <label htmlFor="password" className={labelClass}>
+            Password
+          </label>
+          <input
+            id="password"
+            type="password"
+            autoComplete="new-password"
+            minLength={12}
+            aria-describedby="password-help"
+            required
+            className={fieldClass}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          <p id="password-help" className="mt-2 text-sm text-muted-foreground">Use at least 12 characters.</p>
+        </div>
+        <button
+          type="submit"
+          className="w-full rounded-sm bg-accent px-6 py-2.5 text-base font-medium text-accent-foreground hover:bg-accent-hover"
+        >
+          Register
+        </button>
+      </form>
+
+      <p className="mt-8 border-t border-border pt-5 text-sm text-muted-foreground">
+        Already have an account?{" "}
+        <Link
+          href="/auth/signin"
+          className="font-medium text-accent underline underline-offset-4 hover:text-accent-hover"
+        >
+          Sign in
+        </Link>
+      </p>
+    </main>
   )
 }

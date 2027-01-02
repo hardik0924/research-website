@@ -1,6 +1,5 @@
-import { Card } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
 import Link from "next/link"
+import { PageHeader } from "@/components/page-header"
 
 export const metadata = {
   title: "Author Guidelines | Research Journal",
@@ -18,51 +17,57 @@ export const metadata = {
   },
 }
 
+const fileFormats = ["PDF", "DOCX", "LaTeX (.tex)", "Figures (PNG, TIFF)"]
+
 export default function AuthorGuidelinesPage() {
   return (
-    <div className="min-h-screen bg-background p-4">
-      <header className="border-b bg-card px-4 py-6">
-        <div className="max-w-4xl mx-auto">
-          <h1 className="text-3xl font-bold">Author Guidelines</h1>
-          <p className="text-neutral-600 text-lg mt-2">
-            Submission requirements and publication policies for authors
-          </p>
-        </div>
-      </header>
+    <>
+      <PageHeader
+        title="Author Guidelines"
+        description="Submission requirements and publication policies for authors."
+      />
 
-      <main className="max-w-3xl mx-auto mt-8 p-4 space-y-8">
-        <Card className="border-neutral-200">
-          <h2 className="text-2xl font-bold mb-4">Who Can Submit</h2>
-          <p className="text-neutral-600 mb-4">
+      <main className="mx-auto max-w-3xl space-y-12 px-5 py-12 sm:px-8 sm:py-16">
+        <section>
+          <h2 className="font-serif text-2xl font-bold text-foreground">
+            Who can submit
+          </h2>
+          <p className="mt-3 leading-relaxed text-muted-foreground">
             The journal welcomes submissions from researchers, scholars, and
             students from all institutions and countries.
           </p>
-          <ul className="list-disc list-inside text-neutral-600 space-y-2">
+          <ul className="mt-4 list-disc space-y-2 pl-5 leading-relaxed text-muted-foreground marker:text-muted-foreground">
             <li>Original research papers only</li>
             <li>Maximum 10 pages including references</li>
             <li>Double-blind peer review process</li>
             <li>English language submissions</li>
             <li>Work not previously published or under consideration elsewhere</li>
           </ul>
-        </Card>
+        </section>
 
-        <Card className="border-neutral-200">
-          <h2 className="text-2xl font-bold mb-4">Manuscript Requirements</h2>
-          <p className="text-neutral-600 mb-4">
+        <section>
+          <h2 className="font-serif text-2xl font-bold text-foreground">
+            Manuscript requirements
+          </h2>
+          <p className="mt-3 leading-relaxed text-muted-foreground">
             All submissions must include the following components:
           </p>
-          <div className="grid md:grid-cols-2 gap-6">
-            <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-neutral-900">Title and Abstract</h3>
-              <ul className="list-disc list-inside text-neutral-600 space-y-2">
+          <div className="mt-6 grid gap-8 sm:grid-cols-2">
+            <div className="border-t border-border pt-4">
+              <h3 className="font-serif text-xl font-bold text-foreground">
+                Title and abstract
+              </h3>
+              <ul className="mt-2 list-disc space-y-1.5 pl-5 text-base leading-relaxed text-muted-foreground marker:text-muted-foreground">
                 <li>Descriptive title (max 20 words)</li>
                 <li>Structured abstract (max 250 words)</li>
                 <li>3–6 keywords</li>
               </ul>
             </div>
-            <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-neutral-900">Author Information</h3>
-              <ul className="list-disc list-inside text-neutral-600 space-y-2">
+            <div className="border-t border-border pt-4">
+              <h3 className="font-serif text-xl font-bold text-foreground">
+                Author information
+              </h3>
+              <ul className="mt-2 list-disc space-y-1.5 pl-5 text-base leading-relaxed text-muted-foreground marker:text-muted-foreground">
                 <li>Full names and affiliations for all authors</li>
                 <li>Corresponding author designation</li>
                 <li>ORCID iDs where available</li>
@@ -70,57 +75,73 @@ export default function AuthorGuidelinesPage() {
               </ul>
             </div>
           </div>
-        </Card>
+        </section>
 
-        <Card className="border-neutral-200">
-          <h2 className="text-2xl font-bold mb-4">File Formats</h2>
-          <p className="text-neutral-600 mb-4">
+        <section>
+          <h2 className="font-serif text-2xl font-bold text-foreground">
+            File formats
+          </h2>
+          <p className="mt-3 leading-relaxed text-muted-foreground">
             Accepted file types for manuscript submission:
           </p>
-          <div className="flex gap-4">
-            <Badge variant="default">PDF</Badge>
-            <Badge variant="default">DOCX</Badge>
-            <Badge variant="default">LaTeX (.tex)</Badge>
-            <Badge variant="default">Figures (PNG, TIFF)</Badge>
-          </div>
-        </Card>
+          <ul className="mt-4 flex flex-wrap gap-2">
+            {fileFormats.map((format) => (
+              <li
+                key={format}
+                className="border border-border px-2.5 py-1 text-sm text-foreground"
+              >
+                {format}
+              </li>
+            ))}
+          </ul>
+        </section>
 
-        <Card className="border-neutral-200">
-          <h2 className="text-2xl font-bold mb-4">Ethics and Declarations</h2>
-          <p className="text-neutral-600 mb-4">
+        <section>
+          <h2 className="font-serif text-2xl font-bold text-foreground">
+            Ethics and declarations
+          </h2>
+          <p className="mt-3 leading-relaxed text-muted-foreground">
             Authors must declare the following at submission:
           </p>
-          <ul className="list-disc list-inside text-neutral-600 space-y-2">
+          <ul className="mt-4 list-disc space-y-2 pl-5 leading-relaxed text-muted-foreground marker:text-muted-foreground">
             <li>Competing interests for all authors</li>
             <li>Funding sources and grant numbers</li>
             <li>Data availability statement</li>
             <li>Ethics approval for human/animal research</li>
             <li>Authorship contributions</li>
           </ul>
-        </Card>
+        </section>
 
-        <Card className="border-neutral-200">
-          <h2 className="text-2xl font-bold mb-4">Publication Fees</h2>
-          <p className="text-neutral-600 mb-4">
+        <section>
+          <h2 className="font-serif text-2xl font-bold text-foreground">
+            Publication fees
+          </h2>
+          <p className="mt-3 leading-relaxed text-muted-foreground">
             Publication charges apply only after acceptance. Payment never
             guarantees acceptance, and editorial decisions remain independent
             of payment.
           </p>
-          <ul className="list-disc list-inside text-neutral-600 space-y-2 mb-6">
+          <ul className="mt-4 list-disc space-y-2 pl-5 leading-relaxed text-muted-foreground marker:text-muted-foreground">
             <li>No submission fees</li>
             <li>Publication fee payable after acceptance</li>
             <li>Fee waivers available based on need</li>
           </ul>
-          <div className="mt-6 flex gap-3">
-            <Link href="/submissions" className="inline-flex items-center justify-center gap-2 rounded bg-primary-600 px-6 py-3 text-sm font-medium text-white hover:bg-primary-700 transition-colors">
-              Submit Your Manuscript
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-border pt-6">
+            <Link
+              href="/submissions"
+              className="rounded-sm bg-accent px-5 py-2.5 text-base font-medium text-accent-foreground hover:bg-accent-hover"
+            >
+              Submit your manuscript
             </Link>
-            <Link href="/" className="inline-flex items-center gap-2 text-primary-600 hover:underline text-sm font-medium">
-              Return to Home
+            <Link
+              href="/"
+              className="text-base font-medium text-accent underline underline-offset-4 hover:text-accent-hover"
+            >
+              Return to home
             </Link>
           </div>
-        </Card>
+        </section>
       </main>
-    </div>
+    </>
   )
 }
