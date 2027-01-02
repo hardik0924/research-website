@@ -1,0 +1,2 @@
+# Manuscript intake milestone
+Apply the additive Prisma migration to a backed-up staging database before rollout. Existing drafts remain valid with null metadata. New UI drafts record author names, affiliation, department and author-information consent. This declaration is not a publication license. Private uploads, malware screening, final submission, email and publication consent are not implemented in this milestone. Legacy JSON draft clients remain supported.

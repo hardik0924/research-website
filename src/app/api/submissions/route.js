@@ -1,5 +1,7 @@
 import { getRequestActor, privateJson } from "@/lib/request-actor"
 
+import { validateAuthorMetadata } from "@/lib/author-metadata"
+
 const submissionSelect = {
   id: true, title: true, abstract: true, keywords: true,
   status: true, createdAt: true, updatedAt: true, categoryId: true,
@@ -49,6 +51,9 @@ export async function POST(req) {
   }
   const keywords = [...new Set(rawKeywords.map((word) => word.trim()).filter(Boolean))]
 
+  const metadata = body.authorMetadata === undefined ? null : validateAuthorMetadata(body.authorMetadata)
+  if (body.authorMetadata !== undefined && !metadata) return privateJson({ error: "Provide valid author details and confirm the declaration" }, 400)
+
   try {
     // The existing Journal model is an internal collection during the transition
     // to standalone publishing. Never accept a collection or author ID from a browser.
@@ -74,6 +79,7 @@ export async function POST(req) {
       data: {
         title, abstract, keywords, status: "DRAFT", manuscriptPath: "",
         studentId: actor.id, journalId: collections[0].id, categoryId,
+        ...(metadata ? { authorMetadata: metadata } : {}),
       },
       select: submissionSelect,
     })

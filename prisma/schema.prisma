@@ -79,6 +79,7 @@ model Submission {
   abstract         String?
   keywords         String[]   @default([])
   status           String     //: DRAFT | SUBMITTED | INITIAL_SCREENING | UNDER_REVIEW | REVISION_REQUIRED | REVISION_SUBMITTED | ACCEPTED | REJECTED | PAYMENT_PENDING | PAYMENT_COMPLETED | IN_PRODUCTION | PUBLISHED | WITHDRAWN
+  authorMetadata   Json?
   manuscriptPath   String     // Path to private manuscript file
   journalId        String
   categoryId       String?
