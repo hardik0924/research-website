@@ -4,6 +4,11 @@ import { useState, useEffect } from "react"
 import { PageHeader } from "@/components/page-header"
 
 export default function SubmissionsPage() {
+  const [authorName, setAuthorName] = useState("")
+  const [institution, setInstitution] = useState("")
+  const [department, setDepartment] = useState("")
+  const [coauthors, setCoauthors] = useState("")
+  const [declaration, setDeclaration] = useState(false)
   const [title, setTitle] = useState("")
   const [abstract, setAbstract] = useState("")
   const [keywords, setKeywords] = useState("")
@@ -21,6 +26,7 @@ export default function SubmissionsPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title,
+          authorMetadata: { authorName, institution, department, coauthors: coauthors.split("\n").map(v => v.trim()).filter(Boolean), declaration },
           abstract,
           keywords: keywords.split(",").map((k) => k.trim()).filter(Boolean),
         }),
@@ -34,6 +40,11 @@ export default function SubmissionsPage() {
       const data = await res.json()
       setSubmissions((prev) => [data, ...prev])
       setTitle("")
+      setAuthorName("")
+      setInstitution("")
+      setDepartment("")
+      setCoauthors("")
+      setDeclaration(false)
       setAbstract("")
       setKeywords("")
       setStatus("success")
@@ -107,6 +118,15 @@ export default function SubmissionsPage() {
             onChange={(e) => setKeywords(e.target.value)}
           />
         </div>
+        <fieldset className="space-y-4 border-t border-border pt-5">
+          <legend className="text-lg font-semibold">Author information</legend>
+          {[[ "authorName", "Full name", authorName, setAuthorName, 200 ], ["institution", "University / institution", institution, setInstitution, 250], ["department", "Department", department, setDepartment, 200]].map(([id,label,value,setValue,max]) => (
+            <div key={id}><label htmlFor={id} className="block text-sm font-medium mb-1">{label}</label><input id={id} required maxLength={max} value={value} onChange={e => setValue(e.target.value)} className="w-full rounded-sm border border-border px-3 py-3" /></div>
+          ))}
+          <label htmlFor="coauthors" className="block text-sm font-medium">Co-authors (one name per line, optional)</label>
+          <textarea id="coauthors" rows={3} value={coauthors} onChange={e => setCoauthors(e.target.value)} className="w-full rounded-sm border border-border px-3 py-3" />
+          <label className="flex gap-3 text-sm"><input type="checkbox" required checked={declaration} onChange={e => setDeclaration(e.target.checked)} />I confirm that the author information is accurate and that all listed authors consent to this draft being recorded. This is not permission to publish.</label>
+        </fieldset>
         <button
           type="submit"
           disabled={status === "submitting"}
@@ -127,6 +147,7 @@ export default function SubmissionsPage() {
             <li key={s.id} className="p-5 border border-border bg-white">
               <h3 className="text-lg font-semibold">{s.title}</h3>
               <p className="text-sm text-neutral-600">{s.status}</p>
+              <p className="break-all text-xs text-neutral-600">Reference: {s.id}</p>
               {s.abstract && <p className="text-sm">{s.abstract}</p>}
             </li>
           ))}
